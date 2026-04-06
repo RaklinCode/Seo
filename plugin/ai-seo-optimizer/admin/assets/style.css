@@ -1,0 +1,738 @@
+/**
+ * AI SEO Optimizer — Admin Styles
+ *
+ * Clean, modern design that complements the WordPress admin aesthetic.
+ */
+
+/* ─── Variables ─── */
+:root {
+    --ai-seo-green: #2ecc71;
+    --ai-seo-green-dark: #27ae60;
+    --ai-seo-amber: #f39c12;
+    --ai-seo-red: #e74c3c;
+    --ai-seo-dark: #2c3e50;
+    --ai-seo-light: #ecf0f1;
+    --ai-seo-white: #ffffff;
+    --ai-seo-border: #dcdde1;
+    --ai-seo-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ─── Layout ─── */
+.ai-seo-wrap {
+    max-width: 1200px;
+    margin: 20px 0;
+}
+
+/* ─── Header ─── */
+.ai-seo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--ai-seo-dark);
+    color: var(--ai-seo-white);
+    padding: 24px 30px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+.ai-seo-header h1 {
+    color: var(--ai-seo-white);
+    margin: 0 0 4px;
+    font-size: 24px;
+    padding: 0;
+}
+
+.ai-seo-tagline {
+    color: #bdc3c7;
+    margin: 0;
+    font-size: 14px;
+}
+
+.ai-seo-header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.ai-seo-last-audit {
+    color: #95a5a6;
+    font-size: 13px;
+}
+
+#ai-seo-run-audit {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ai-seo-green);
+    border-color: var(--ai-seo-green-dark);
+    font-size: 15px;
+}
+
+#ai-seo-run-audit:hover {
+    background: var(--ai-seo-green-dark);
+}
+
+/* ─── Loading State ─── */
+.ai-seo-loading {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--ai-seo-white);
+    border-radius: 8px;
+    box-shadow: var(--ai-seo-shadow);
+    margin-bottom: 24px;
+}
+
+.ai-seo-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--ai-seo-border);
+    border-top-color: var(--ai-seo-green);
+    border-radius: 50%;
+    animation: ai-seo-spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+}
+
+@keyframes ai-seo-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ─── Score Ring ─── */
+.ai-seo-score-section {
+    text-align: center;
+    background: var(--ai-seo-white);
+    padding: 40px 20px;
+    border-radius: 8px;
+    box-shadow: var(--ai-seo-shadow);
+    margin-bottom: 24px;
+}
+
+.ai-seo-score-ring-wrap {
+    display: inline-block;
+}
+
+.ai-seo-score-ring {
+    width: 160px;
+    height: 160px;
+}
+
+.ai-seo-ring-bg {
+    fill: none;
+    stroke: var(--ai-seo-light);
+    stroke-width: 8;
+}
+
+.ai-seo-ring-progress {
+    fill: none;
+    stroke: var(--ai-seo-green);
+    stroke-width: 8;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+    transition: stroke-dashoffset 1.5s ease-out, stroke 0.3s ease;
+}
+
+.ai-seo-score-text {
+    font-size: 36px;
+    font-weight: 700;
+    fill: var(--ai-seo-dark);
+}
+
+.ai-seo-summary {
+    max-width: 600px;
+    margin: 16px auto 0;
+    color: #7f8c8d;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* ─── Category Cards ─── */
+.ai-seo-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.ai-seo-category-card {
+    background: var(--ai-seo-white);
+    border-radius: 8px;
+    box-shadow: var(--ai-seo-shadow);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ai-seo-category-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.ai-seo-category-card.active {
+    outline: 3px solid var(--ai-seo-green);
+}
+
+.ai-seo-category-bar {
+    height: 4px;
+    background: var(--ai-seo-border);
+}
+
+.ai-seo-category-bar-fill {
+    height: 100%;
+    transition: width 1s ease-out;
+}
+
+.ai-seo-category-body {
+    padding: 16px;
+}
+
+.ai-seo-category-name {
+    font-weight: 600;
+    color: var(--ai-seo-dark);
+    margin: 0 0 4px;
+    font-size: 14px;
+}
+
+.ai-seo-category-score {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 4px 0;
+}
+
+.ai-seo-category-desc {
+    color: #95a5a6;
+    font-size: 12px;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* ─── Issues Section ─── */
+.ai-seo-issues-section {
+    background: var(--ai-seo-white);
+    border-radius: 8px;
+    box-shadow: var(--ai-seo-shadow);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.ai-seo-issues-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ai-seo-issues-header h2 {
+    margin: 0;
+}
+
+.ai-seo-issues-filters {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+#ai-seo-filter-severity {
+    min-width: 140px;
+}
+
+#ai-seo-issues-table th {
+    font-weight: 600;
+}
+
+.ai-seo-col-page { width: 20%; }
+.ai-seo-col-issue { width: 35%; }
+.ai-seo-col-severity { width: 12%; }
+.ai-seo-col-fixable { width: 12%; }
+.ai-seo-col-action { width: 21%; }
+
+/* Severity badges */
+.ai-seo-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.ai-seo-badge-critical {
+    background: #fdedec;
+    color: var(--ai-seo-red);
+}
+
+.ai-seo-badge-warning {
+    background: #fef9e7;
+    color: #e67e22;
+}
+
+.ai-seo-badge-good {
+    background: #eafaf1;
+    color: var(--ai-seo-green-dark);
+}
+
+.ai-seo-issue-title {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.ai-seo-issue-desc {
+    color: #7f8c8d;
+    font-size: 12px;
+}
+
+.ai-seo-fix-btn {
+    background: var(--ai-seo-green);
+    border-color: var(--ai-seo-green-dark);
+    color: var(--ai-seo-white);
+}
+
+.ai-seo-fix-btn:hover {
+    background: var(--ai-seo-green-dark);
+    color: var(--ai-seo-white);
+}
+
+.ai-seo-fix-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.ai-seo-fixed-label {
+    color: var(--ai-seo-green-dark);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.ai-seo-row-hidden {
+    display: none;
+}
+
+/* ─── Quick Wins ─── */
+.ai-seo-quickwins-section {
+    background: var(--ai-seo-white);
+    border-radius: 8px;
+    box-shadow: var(--ai-seo-shadow);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.ai-seo-quickwins-section h2 {
+    margin-top: 0;
+}
+
+.ai-seo-quickwins {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.ai-seo-quickwin-card {
+    border: 1px solid var(--ai-seo-border);
+    border-left: 4px solid var(--ai-seo-green);
+    padding: 14px 16px;
+    border-radius: 4px;
+}
+
+.ai-seo-quickwin-action {
+    font-weight: 600;
+    margin: 0 0 4px;
+    color: var(--ai-seo-dark);
+}
+
+.ai-seo-quickwin-impact {
+    color: #7f8c8d;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* ─── Sitemap Section ─── */
+.ai-seo-sitemap-section {
+    background: var(--ai-seo-white);
+    border-radius: 8px;
+    box-shadow: var(--ai-seo-shadow);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.ai-seo-sitemap-section h2 {
+    margin-top: 0;
+}
+
+.ai-seo-sitemap-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.ai-seo-sitemap-info {
+    margin-bottom: 16px;
+}
+
+.ai-seo-sitemap-info a {
+    font-weight: 600;
+}
+
+.ai-seo-sitemap-preview {
+    max-height: 300px;
+    overflow: auto;
+    background: #f8f9fa;
+    border: 1px solid var(--ai-seo-border);
+    border-radius: 4px;
+    padding: 0;
+}
+
+.ai-seo-sitemap-preview h3 {
+    margin: 12px 16px 8px;
+}
+
+#ai-seo-sitemap-xml {
+    padding: 12px 16px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+/* ─── History Section ─── */
+.ai-seo-history-section {
+    background: var(--ai-seo-white);
+    border-radius: 8px;
+    box-shadow: var(--ai-seo-shadow);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.ai-seo-history-section h2 {
+    margin-top: 0;
+}
+
+.ai-seo-history-details {
+    background: #f8f9fa;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-top: 8px;
+}
+
+.ai-seo-history-toggle {
+    cursor: pointer;
+    color: var(--ai-seo-green-dark);
+    text-decoration: underline;
+}
+
+.ai-seo-history-expanded {
+    display: none;
+}
+
+/* ─── Settings Page ─── */
+.ai-seo-settings-form {
+    max-width: 800px;
+}
+
+.ai-seo-settings-card {
+    background: var(--ai-seo-white);
+    border-radius: 8px;
+    box-shadow: var(--ai-seo-shadow);
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.ai-seo-settings-card h2 {
+    margin-top: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ai-seo-border);
+}
+
+.ai-seo-key-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+    font-size: 13px;
+}
+
+.ai-seo-key-active {
+    color: var(--ai-seo-green-dark);
+}
+
+#ai-seo-test-result {
+    margin-left: 8px;
+    font-size: 13px;
+}
+
+.ai-seo-test-success {
+    color: var(--ai-seo-green-dark);
+    font-weight: 600;
+}
+
+.ai-seo-test-error {
+    color: var(--ai-seo-red);
+    font-weight: 600;
+}
+
+/* ─── Toast Notifications ─── */
+.ai-seo-toast-container {
+    position: fixed;
+    top: 40px;
+    right: 20px;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ai-seo-toast {
+    padding: 12px 20px;
+    border-radius: 6px;
+    color: var(--ai-seo-white);
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    animation: ai-seo-toast-in 0.3s ease-out;
+    max-width: 400px;
+}
+
+.ai-seo-toast-success {
+    background: var(--ai-seo-green-dark);
+}
+
+.ai-seo-toast-error {
+    background: var(--ai-seo-red);
+}
+
+.ai-seo-toast-info {
+    background: var(--ai-seo-dark);
+}
+
+.ai-seo-toast-out {
+    animation: ai-seo-toast-out 0.3s ease-in forwards;
+}
+
+@keyframes ai-seo-toast-in {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes ai-seo-toast-out {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(100%); opacity: 0; }
+}
+
+/* ─── License Page ─── */
+.ai-seo-license-page {
+    max-width: 600px;
+    margin: 40px auto;
+}
+
+.ai-seo-license-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.ai-seo-license-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: var(--ai-seo-green);
+    display: block;
+    margin: 0 auto 12px;
+}
+
+.ai-seo-license-header h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+}
+
+.ai-seo-license-subtitle {
+    color: #7f8c8d;
+    font-size: 15px;
+    margin: 0;
+}
+
+.ai-seo-license-card {
+    background: var(--ai-seo-white);
+    border-radius: 8px;
+    box-shadow: var(--ai-seo-shadow);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+}
+
+.ai-seo-license-card h2 {
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+.ai-seo-license-form {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    align-items: center;
+}
+
+.ai-seo-license-input {
+    flex: 1;
+    padding: 10px 14px !important;
+    font-size: 15px !important;
+    font-family: monospace;
+    border: 2px solid var(--ai-seo-border) !important;
+    border-radius: 6px !important;
+    transition: border-color 0.2s;
+}
+
+.ai-seo-license-input:focus {
+    border-color: var(--ai-seo-green) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgba(46, 204, 113, 0.2) !important;
+}
+
+.ai-seo-license-message {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.ai-seo-license-message-success {
+    background: #eafaf1;
+    color: var(--ai-seo-green-dark);
+    border: 1px solid var(--ai-seo-green);
+}
+
+.ai-seo-license-message-error {
+    background: #fdedec;
+    color: var(--ai-seo-red);
+    border: 1px solid var(--ai-seo-red);
+}
+
+.ai-seo-license-features {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0;
+}
+
+.ai-seo-license-features li {
+    padding: 6px 0;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-seo-license-features .dashicons {
+    color: var(--ai-seo-green);
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.ai-seo-license-price {
+    text-align: center;
+    margin: 24px 0 16px;
+}
+
+.ai-seo-price-amount {
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--ai-seo-dark);
+    display: block;
+    line-height: 1;
+}
+
+.ai-seo-price-label {
+    color: #95a5a6;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.ai-seo-buy-btn {
+    display: block;
+    text-align: center;
+    font-size: 16px !important;
+    padding: 12px 32px !important;
+}
+
+.ai-seo-license-purchase {
+    text-align: center;
+    border: 2px dashed var(--ai-seo-border);
+    background: #fafbfc;
+}
+
+.ai-seo-license-purchase .ai-seo-license-features {
+    text-align: left;
+    display: inline-block;
+}
+
+/* Active license card */
+.ai-seo-license-active-card {
+    border-left: 4px solid var(--ai-seo-green);
+}
+
+.ai-seo-license-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.ai-seo-license-badge-active {
+    background: #eafaf1;
+    color: var(--ai-seo-green-dark);
+}
+
+.ai-seo-license-info-table {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.ai-seo-license-info-table td {
+    padding: 4px 0;
+}
+
+.ai-seo-license-info-table code {
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 782px) {
+    .ai-seo-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 16px;
+    }
+
+    .ai-seo-header-right {
+        flex-direction: column;
+    }
+
+    .ai-seo-issues-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .ai-seo-categories {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #ai-seo-issues-table {
+        font-size: 13px;
+    }
+
+    .ai-seo-col-page,
+    .ai-seo-col-issue,
+    .ai-seo-col-severity,
+    .ai-seo-col-fixable,
+    .ai-seo-col-action {
+        width: auto;
+    }
+}
