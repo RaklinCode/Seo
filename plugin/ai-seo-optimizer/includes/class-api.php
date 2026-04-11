@@ -81,10 +81,14 @@ class API {
     }
 
     /**
-     * Return the stored license key used as the server auth header.
+     * Return the Freemius license key used as the server auth header.
      */
     private function get_license_key() {
-        return get_option( License::OPT_LICENSE_KEY, '' );
+        if ( ! function_exists( 'so_fs' ) ) {
+            return '';
+        }
+        $license = so_fs()->_get_license();
+        return ( $license && ! empty( $license->secret_key ) ) ? $license->secret_key : '';
     }
 
     /**

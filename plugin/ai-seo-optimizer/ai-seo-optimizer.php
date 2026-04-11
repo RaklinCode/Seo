@@ -18,19 +18,20 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+// Bootstrap Freemius SDK in the global namespace.
+require_once __DIR__ . '/freemius-init.php';
+
 define( 'AI_SEO_VERSION', '1.0.0' );
 define( 'AI_SEO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AI_SEO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AI_SEO_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
-/**
- * Base URL of the SaaS server's checkout endpoint.
- * Change this to your production server URL before distributing the plugin.
- */
-define( 'AI_SEO_CHECKOUT_URL', 'http://localhost:3001/api/plugin/checkout' );
+// Licensing is handled by Freemius. Use so_fs()->can_use_premium_code() to gate features.
+function ai_seo_is_licensed() {
+    return function_exists( 'so_fs' ) && so_fs()->can_use_premium_code();
+}
 
 // Load class files.
-require_once AI_SEO_PLUGIN_DIR . 'includes/class-license.php';
 require_once AI_SEO_PLUGIN_DIR . 'includes/class-api.php';
 require_once AI_SEO_PLUGIN_DIR . 'includes/class-auditor.php';
 require_once AI_SEO_PLUGIN_DIR . 'includes/class-fixer.php';
@@ -53,9 +54,6 @@ class Plugin {
     /** @var Fixer */
     public $fixer;
 
-    /** @var License */
-    public $license;
-
     /** @var Sitemap */
     public $sitemap;
 
@@ -73,7 +71,6 @@ class Plugin {
      * Constructor — wire up all hooks.
      */
     private function __construct() {
-        $this->license = new License();
         $this->api     = new API();
         $this->auditor = new Auditor();
         $this->fixer   = new Fixer();
@@ -83,15 +80,11 @@ class Plugin {
         add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
         add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 
-        // Only enable features when license is active.
-        if ( $this->license->is_active() ) {
+        if ( ai_seo_is_licensed() ) {
             add_action( 'wp_head', array( $this->fixer, 'add_meta_description_output' ) );
             add_action( 'ai_seo_scheduled_audit', array( $this, 'run_scheduled_audit' ) );
             add_filter( 'cron_schedules', array( $this, 'add_cron_schedules' ) );
         }
-
-        // Weekly license re-verification.
-        add_action( 'ai_seo_license_check', array( $this->license, 'verify' ) );
     }
 
     /**
@@ -117,13 +110,7 @@ class Plugin {
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         dbDelta( $sql );
 
-        // Store DB version for future migrations.
         update_option( 'ai_seo_db_version', AI_SEO_VERSION );
-
-        // Schedule weekly license verification.
-        if ( ! wp_next_scheduled( 'ai_seo_license_check' ) ) {
-            wp_schedule_event( time(), 'weekly', 'ai_seo_license_check' );
-        }
     }
 
     /**
@@ -131,7 +118,6 @@ class Plugin {
      */
     public static function deactivate() {
         wp_clear_scheduled_hook( 'ai_seo_scheduled_audit' );
-        wp_clear_scheduled_hook( 'ai_seo_license_check' );
     }
 
     /**
@@ -139,9 +125,6 @@ class Plugin {
      */
     public static function uninstall() {
         global $wpdb;
-
-        // Remove license data.
-        License::clean_up();
 
         // Remove options.
         delete_option( 'ai_seo_api_key' );
@@ -170,13 +153,12 @@ class Plugin {
             __( 'AI SEO', 'ai-seo-optimizer' ),
             'manage_options',
             'ai-seo-dashboard',
-            $this->license->is_active() ? array( $this, 'render_dashboard' ) : array( $this, 'render_license' ),
+            array( $this, 'render_dashboard' ),
             'dashicons-chart-area',
             30
         );
 
-        // Only show sub-pages when license is active.
-        if ( $this->license->is_active() ) {
+        if ( ai_seo_is_licensed() ) {
             add_submenu_page(
                 'ai-seo-dashboard',
                 __( 'Settings', 'ai-seo-optimizer' ),
@@ -185,15 +167,6 @@ class Plugin {
                 'ai-seo-settings',
                 array( $this, 'render_settings' )
             );
-
-            add_submenu_page(
-                'ai-seo-dashboard',
-                __( 'License', 'ai-seo-optimizer' ),
-                __( 'License', 'ai-seo-optimizer' ),
-                'manage_options',
-                'ai-seo-license',
-                array( $this, 'render_license' )
-            );
         }
     }
 
@@ -201,7 +174,7 @@ class Plugin {
      * Enqueue admin CSS and JS only on plugin pages.
      */
     public function enqueue_admin_assets( $hook ) {
-        if ( ! in_array( $hook, array( 'toplevel_page_ai-seo-dashboard', 'ai-seo_page_ai-seo-settings', 'ai-seo_page_ai-seo-license' ), true ) ) {
+        if ( ! in_array( $hook, array( 'toplevel_page_ai-seo-dashboard', 'ai-seo_page_ai-seo-settings' ), true ) ) {
             return;
         }
 
@@ -273,20 +246,6 @@ class Plugin {
             'callback'            => array( $this, 'rest_sitemap' ),
             'permission_callback' => array( $this, 'check_permissions' ),
         ) );
-
-        // License activation.
-        register_rest_route( $namespace, '/license/activate', array(
-            'methods'             => 'POST',
-            'callback'            => array( $this, 'rest_license_activate' ),
-            'permission_callback' => array( $this, 'check_permissions' ),
-        ) );
-
-        // License deactivation.
-        register_rest_route( $namespace, '/license/deactivate', array(
-            'methods'             => 'POST',
-            'callback'            => array( $this, 'rest_license_deactivate' ),
-            'permission_callback' => array( $this, 'check_permissions' ),
-        ) );
     }
 
     /**
@@ -297,28 +256,10 @@ class Plugin {
     }
 
     /**
-     * REST: Activate license.
-     */
-    public function rest_license_activate( \WP_REST_Request $request ) {
-        $params = $request->get_json_params();
-        $key    = isset( $params['license_key'] ) ? $params['license_key'] : '';
-        $result = $this->license->activate( $key );
-        return rest_ensure_response( $result );
-    }
-
-    /**
-     * REST: Deactivate license.
-     */
-    public function rest_license_deactivate( \WP_REST_Request $request ) {
-        $result = $this->license->deactivate();
-        return rest_ensure_response( $result );
-    }
-
-    /**
      * REST: Run a full SEO audit.
      */
     public function rest_audit( \WP_REST_Request $request ) {
-        if ( ! $this->license->is_active() ) {
+        if ( ! ai_seo_is_licensed() ) {
             return new \WP_Error( 'no_license', __( 'A valid license is required.', 'ai-seo-optimizer' ), array( 'status' => 403 ) );
         }
 
@@ -344,7 +285,7 @@ class Plugin {
      * REST: Fix a single issue.
      */
     public function rest_fix( \WP_REST_Request $request ) {
-        if ( ! $this->license->is_active() ) {
+        if ( ! ai_seo_is_licensed() ) {
             return new \WP_Error( 'no_license', __( 'A valid license is required.', 'ai-seo-optimizer' ), array( 'status' => 403 ) );
         }
 
@@ -363,7 +304,7 @@ class Plugin {
      * REST: Fix all auto-fixable issues.
      */
     public function rest_fix_all( \WP_REST_Request $request ) {
-        if ( ! $this->license->is_active() ) {
+        if ( ! ai_seo_is_licensed() ) {
             return new \WP_Error( 'no_license', __( 'A valid license is required.', 'ai-seo-optimizer' ), array( 'status' => 403 ) );
         }
 
@@ -598,16 +539,19 @@ class Plugin {
     }
 
     /**
-     * Render the license activation page.
-     */
-    public function render_license() {
-        include AI_SEO_PLUGIN_DIR . 'admin/license.php';
-    }
-
-    /**
      * Render the main dashboard page.
      */
     public function render_dashboard() {
+        if ( ! ai_seo_is_licensed() ) {
+            echo '<div class="wrap"><h1>' . esc_html__( 'AI SEO Optimizer', 'ai-seo-optimizer' ) . '</h1>';
+            echo '<p>' . esc_html__( 'A valid license is required to use this plugin.', 'ai-seo-optimizer' ) . '</p>';
+            if ( function_exists( 'so_fs' ) ) {
+                $upgrade_url = so_fs()->get_upgrade_url();
+                echo '<p><a class="button button-primary button-hero" href="' . esc_url( $upgrade_url ) . '">' . esc_html__( 'View Pricing & Upgrade', 'ai-seo-optimizer' ) . '</a></p>';
+            }
+            echo '</div>';
+            return;
+        }
         include AI_SEO_PLUGIN_DIR . 'admin/dashboard.php';
     }
 
